@@ -1,0 +1,253 @@
+TASKS:
+Q-1 : <p>Create a program named 'parking_system.py' with a base class Vehicle (reg_no, owner, hours, rate) and a method parking_charge() returning hours x rate. Add child classes TwoWheeler (₹10 per hour) and FourWheeler (₹30 per hour) that call the parent's __init__ with their own rate. Test with a FourWheeler for 3 hours (₹90) and a TwoWheeler for 5 hours (₹50). Hint: Use super().__init__(...). Constraint: Define parking_charge() only in Vehicle.</p>
+Ans.
+
+class Vehicle:
+
+    def __init__(self, reg_no, owner, hours, rate):
+        self.reg_no = reg_no
+        self.owner = owner
+        self.hours = hours
+        self.rate = rate
+
+    def parking_charge(self):
+        return self.hours * self.rate
+
+class TwoWheeler(Vehicle):
+
+    def __init__(self, reg_no, owner, hours):
+        super().__init__(reg_no, owner, hours, 10)
+
+class FourWheeler(Vehicle):
+
+    def __init__(self, reg_no, owner, hours):
+        super().__init__(reg_no, owner, hours, 30)
+
+v1 = FourWheeler("GJ05AB1234", "Kiran Patel", 3)
+
+v2 = TwoWheeler("GJ05CD5678", "Meera Shah", 5)
+
+print("--- Four Wheeler Details ---")
+print("Registration No:", v1.reg_no)
+print("Owner:", v1.owner)
+print("Hours:", v1.hours)
+print("Parking Charge: ₹", v1.parking_charge())
+
+print("\n--- Two Wheeler Details ---")
+print("Registration No:", v2.reg_no)
+print("Owner:", v2.owner)
+print("Hours:", v2.hours)
+print("Parking Charge: ₹", v2.parking_charge())
+
+
+
+
+
+Q-2 : <p>Add a class ElectricCar that inherits from FourWheeler in 'parking_system.py', with an extra attribute battery_kwh and a method charging_cost(units) that charges ₹12 per unit. Test with an ElectricCar parked for 2 hours that used 10 units: parking_charge() must give ₹60 and charging_cost(10) must give ₹120.</p>
+Ans.
+
+class Vehicle:
+
+    def __init__(self, reg_no, owner, hours, rate):
+        self.reg_no = reg_no
+        self.owner = owner
+        self.hours = hours
+        self.rate = rate
+
+    def parking_charge(self):
+        return self.hours * self.rate
+
+class TwoWheeler(Vehicle):
+
+    def __init__(self, reg_no, owner, hours):
+        super().__init__(reg_no, owner, hours, 10)
+
+class FourWheeler(Vehicle):
+
+    def __init__(self, reg_no, owner, hours):
+        super().__init__(reg_no, owner, hours, 30)
+
+class ElectricCar(FourWheeler):
+
+    def __init__(self, reg_no, owner, hours, battery_kwh):
+        super().__init__(reg_no, owner, hours)
+        self.battery_kwh = battery_kwh
+
+    def charging_cost(self, units):
+        return units * 12
+
+car = ElectricCar("GJ05AB1234", "Kiran Patel", 2, 60)
+
+
+print("--- Electric Car Details ---")
+print("Registration No:", car.reg_no)
+print("Owner:", car.owner)
+print("Parking Hours:", car.hours)
+print("Battery Capacity:", car.battery_kwh, "kWh")
+
+print("Parking Charge: ₹", car.parking_charge())
+print("Charging Cost: ₹", car.charging_cost(10))
+
+
+
+
+
+Q-3 : <p>Add a plain class ValetService with a method valet_fee() returning ₹50, then create ValetElectricCar that inherits from both ElectricCar and ValetService, with a method bill(units) returning parking, charging and valet fees together. Test with 2 hours and 10 units: bill(10) must give ₹230. Hint: ValetService needs no __init__; call ElectricCar.__init__(self, ...) from your child __init__.</p>
+Ans:
+
+class Vehicle:
+
+    def __init__(self, reg_no, owner, hours, rate):
+        self.reg_no = reg_no
+        self.owner = owner
+        self.hours = hours
+        self.rate = rate
+
+    def parking_charge(self):
+        return self.hours * self.rate
+
+
+class TwoWheeler(Vehicle):
+
+    def __init__(self, reg_no, owner, hours):
+        super().__init__(reg_no, owner, hours, 10)
+
+
+class FourWheeler(Vehicle):
+
+    def __init__(self, reg_no, owner, hours):
+        super().__init__(reg_no, owner, hours, 30)
+
+
+class ElectricCar(FourWheeler):
+
+    def __init__(self, reg_no, owner, hours, battery_kwh):
+        super().__init__(reg_no, owner, hours)
+        self.battery_kwh = battery_kwh
+
+    def charging_cost(self, units):
+        return units * 12
+
+
+class ValetService:
+
+    def valet_fee(self):
+        return 50
+
+
+class ValetElectricCar(ElectricCar, ValetService):
+
+    def __init__(self, reg_no, owner, hours, battery_kwh):
+        ElectricCar.__init__(self, reg_no, owner, hours, battery_kwh)
+
+    def bill(self, units):
+        return (
+            self.parking_charge()
+            + self.charging_cost(units)
+            + self.valet_fee()
+        )
+
+
+car = ValetElectricCar("GJ05AB1234", "Kiran Patel", 2, 60)
+
+print("--- Valet Electric Car Details ---")
+print("Registration No:", car.reg_no)
+print("Owner:", car.owner)
+print("Battery Capacity:", car.battery_kwh, "kWh")
+print("Parking Charge: ₹", car.parking_charge())
+print("Charging Cost: ₹", car.charging_cost(10))
+print("Valet Fee: ₹", car.valet_fee())
+print("Total Bill: ₹", car.bill(10))
+
+
+
+
+
+Q-4 : <p>Finish 'parking_system.py' with a day-end report: build one list of 8 vehicles that includes at least one object of every class, loop over it, and print the class name, reg_no and parking_charge() for each, then the total parking revenue. Test it, then submit the file. Hint: type(vehicle).__name__ gives the class name. Constraint: Do not use if/elif to check the class of an object.</p>
+Ans.
+
+class Vehicle:
+
+    def __init__(self, reg_no, owner, hours, rate):
+        self.reg_no = reg_no
+        self.owner = owner
+        self.hours = hours
+        self.rate = rate
+
+    def parking_charge(self):
+        return self.hours * self.rate
+
+
+
+class TwoWheeler(Vehicle):
+
+    def __init__(self, reg_no, owner, hours):
+        super().__init__(reg_no, owner, hours, 10)
+
+
+class FourWheeler(Vehicle):
+
+    def __init__(self, reg_no, owner, hours):
+        super().__init__(reg_no, owner, hours, 30)
+
+
+class ElectricCar(FourWheeler):
+
+    def __init__(self, reg_no, owner, hours, battery_kwh):
+        super().__init__(reg_no, owner, hours)
+        self.battery_kwh = battery_kwh
+
+    def charging_cost(self, units):
+        return units * 12
+
+
+
+class ValetService:
+
+    def valet_fee(self):
+        return 50
+
+
+class ValetElectricCar(ElectricCar, ValetService):
+
+    def __init__(self, reg_no, owner, hours, battery_kwh):
+        ElectricCar.__init__(self, reg_no, owner, hours, battery_kwh)
+
+    def bill(self, units):
+        return (
+            self.parking_charge()
+            + self.charging_cost(units)
+            + self.valet_fee()
+        )
+
+
+vehicles = [
+    Vehicle("GJ05AA1111", "Kiran Patel", 2, 20),
+    TwoWheeler("GJ05BB2222", "Meera Shah", 5),
+    TwoWheeler("GJ05CC3333", "Rahul Desai", 3),
+    FourWheeler("GJ05DD4444", "Priya Joshi", 4),
+    FourWheeler("GJ05EE5555", "Amit Mehta", 2),
+    ElectricCar("GJ05FF6666", "Neha Shah", 3, 60),
+    ElectricCar("GJ05GG7777", "Jay Patel", 2, 75),
+    ValetElectricCar("GJ05HH8888", "Ravi Joshi", 2, 80)
+]
+
+
+total_revenue = 0
+
+print("\n--- Day End Parking Report ---")
+
+for vehicle in vehicles:
+
+    class_name = type(vehicle).__name__
+    charge = vehicle.parking_charge()
+
+    print("Class:", class_name)
+    print("Registration No:", vehicle.reg_no)
+    print("Parking Charge: ₹", charge)
+    print("-------------------------")
+
+    total_revenue += charge
+
+
+print("Total Parking Revenue: ₹", total_revenue)
