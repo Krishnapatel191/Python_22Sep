@@ -1,0 +1,406 @@
+TASKS:
+Q-1 : <p>Write a program named 'fee_db.py' that uses pymysql (or the MySQL connector used in class) to create a database 'tuition_fee_db' if missing and a table students (id as an auto-increment primary key, name, class_name, monthly_fee) with CREATE TABLE IF NOT EXISTS, then print 'Table ready'. Hint: Connect once without the database argument to run CREATE DATABASE IF NOT EXISTS, then connect again with database='tuition_fee_db'.</p>
+Ans.
+import pymysql
+
+
+con = pymysql.connect(
+    host="localhost",
+    user="root",
+    password="your_password"
+)
+
+cur = con.cursor()
+
+
+cur.execute("CREATE DATABASE IF NOT EXISTS tuition_fee_db")
+
+cur.close()
+con.close()
+
+
+con = pymysql.connect(
+    host="localhost",
+    user="root",
+    password="your_password",
+    database="tuition_fee_db"
+)
+
+cur = con.cursor()
+
+
+cur.execute("""
+CREATE TABLE IF NOT EXISTS students (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    class_name VARCHAR(50),
+    monthly_fee DECIMAL(10,2)
+)
+""")
+
+print("Table ready")
+
+cur.close()
+con.close()
+
+
+
+
+
+Q-2 : <p>Add a function add_student(name, class_name, monthly_fee) to 'fee_db.py' that inserts a row using a parameterised INSERT with %s placeholders, and a menu loop with 1 Add student and 0 Exit. Add 6 invented students in classes such as 'Class 8' (monthly fee between ₹500 and ₹2000). Hint: Without conn.commit() the rows will not be saved. Constraint: Do not build the SQL with f-strings, + or format().</p>
+Ans.
+
+import pymysql
+
+con = pymysql.connect(
+    host="localhost",
+    user="root",
+    password="your_password"
+)
+
+cur = con.cursor()
+
+cur.execute("CREATE DATABASE IF NOT EXISTS tuition_fee_db")
+
+cur.close()
+con.close()
+
+con = pymysql.connect(
+    host="localhost",
+    user="root",
+    password="your_password",
+    database="tuition_fee_db"
+)
+
+cur = con.cursor()
+
+cur.execute("""
+CREATE TABLE IF NOT EXISTS students (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    class_name VARCHAR(50),
+    monthly_fee DECIMAL(10,2)
+)
+""")
+
+con.commit()
+
+print("Table ready")
+
+
+def add_student(name, class_name, monthly_fee):
+    query = """
+    INSERT INTO students (name, class_name, monthly_fee)
+    VALUES (%s, %s, %s)
+    """
+
+    cur.execute(query, (name, class_name, monthly_fee))
+    con.commit()
+
+    print("Student added successfully!")
+
+
+while True:
+    print("\n1. Add student")
+    print("0. Exit")
+
+    choice = input("Enter your choice: ")
+
+    if choice == "1":
+        name = input("Enter student name: ")
+        class_name = input("Enter class name: ")
+        monthly_fee = float(input("Enter monthly fee (₹500 - ₹2000): "))
+
+        add_student(name, class_name, monthly_fee)
+
+    elif choice == "0":
+        print("Thank you!")
+        break
+
+    else:
+        print("Invalid choice!")
+
+
+cur.close()
+con.close()
+
+
+
+
+
+Q-3 : <p>Add menu options 2 View all students and 3 Search by class to 'fee_db.py' using SELECT and fetchall(), printing the rows in aligned columns. Search must use a %s placeholder; test it with an existing class and a class that has no students, which must print 'No students found'. Hint: A single parameter is passed as a one-item tuple, for example (class_name,).</p>
+Ans.
+
+import pymysql
+
+con = pymysql.connect(
+    host="localhost",
+    user="root",
+    password="your_password"
+)
+
+cur = con.cursor()
+
+cur.execute("CREATE DATABASE IF NOT EXISTS tuition_fee_db")
+
+cur.close()
+con.close()
+
+
+con = pymysql.connect(
+    host="localhost",
+    user="root",
+    password="your_password",
+    database="tuition_fee_db"
+)
+
+cur = con.cursor()
+
+cur.execute("""
+CREATE TABLE IF NOT EXISTS students (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    class_name VARCHAR(50),
+    monthly_fee DECIMAL(10,2)
+)
+""")
+
+con.commit()
+
+print("Table ready")
+
+
+def add_student(name, class_name, monthly_fee):
+    query = """
+    INSERT INTO students (name, class_name, monthly_fee)
+    VALUES (%s, %s, %s)
+    """
+
+    cur.execute(query, (name, class_name, monthly_fee))
+    con.commit()
+
+    print("Student added successfully!")
+
+
+def display_students(rows):
+    if not rows:
+        print("No students found")
+    else:
+        print("-" * 65)
+        print(f"{'ID':<5} {'Name':<20} {'Class':<15} {'Monthly Fee':>15}")
+        print("-" * 65)
+
+        for row in rows:
+            print(f"{row[0]:<5} {row[1]:<20} {row[2]:<15} ₹{row[3]:>14}")
+
+        print("-" * 65)
+
+
+def view_all_students():
+    cur.execute("SELECT * FROM students")
+    rows = cur.fetchall()
+
+    display_students(rows)
+
+
+def search_by_class(class_name):
+    query = "SELECT * FROM students WHERE class_name = %s"
+
+    cur.execute(query, (class_name,))
+    rows = cur.fetchall()
+
+    display_students(rows)
+
+
+while True:
+    print("\n1. Add student")
+    print("2. View all students")
+    print("3. Search by class")
+    print("0. Exit")
+
+    choice = input("Enter your choice: ")
+
+    if choice == "1":
+        name = input("Enter student name: ")
+        class_name = input("Enter class name: ")
+        monthly_fee = float(input("Enter monthly fee: "))
+
+        add_student(name, class_name, monthly_fee)
+
+    elif choice == "2":
+        view_all_students()
+
+    elif choice == "3":
+        class_name = input("Enter class name to search: ")
+        search_by_class(class_name)
+
+    elif choice == "0":
+        print("Thank you!")
+        break
+
+    else:
+        print("Invalid choice!")
+
+
+cur.close()
+con.close()
+
+
+
+
+
+Q-4 : <p>Finish 'fee_db.py' by adding option 4 Update fee, which changes a student's monthly_fee by id, and option 5 Delete student, which removes a row by id. Use parameterised queries and commit(), and print 'No such student' when cursor.rowcount is 0. Test by updating one fee, deleting one student and using an id that does not exist, then submit the folder 'tuition_fee_tracker'.</p>
+Ans.
+
+import pymysql
+
+
+con = pymysql.connect(
+    host="localhost",
+    user="root",
+    password="your_password"
+)
+
+cur = con.cursor()
+
+cur.execute("CREATE DATABASE IF NOT EXISTS tuition_fee_db")
+
+cur.close()
+con.close()
+
+
+con = pymysql.connect(
+    host="localhost",
+    user="root",
+    password="your_password",
+    database="tuition_fee_db"
+)
+
+cur = con.cursor()
+
+cur.execute("""
+CREATE TABLE IF NOT EXISTS students (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    class_name VARCHAR(50),
+    monthly_fee DECIMAL(10,2)
+)
+""")
+
+con.commit()
+
+print("Table ready")
+
+
+def add_student(name, class_name, monthly_fee):
+    query = """
+    INSERT INTO students (name, class_name, monthly_fee)
+    VALUES (%s, %s, %s)
+    """
+
+    cur.execute(query, (name, class_name, monthly_fee))
+    con.commit()
+
+    print("Student added successfully!")
+
+
+def display_students(rows):
+    if not rows:
+        print("No students found")
+    else:
+        print("-" * 65)
+        print(f"{'ID':<5} {'Name':<20} {'Class':<15} {'Monthly Fee':>15}")
+        print("-" * 65)
+
+        for row in rows:
+            print(f"{row[0]:<5} {row[1]:<20} {row[2]:<15} ₹{row[3]:>14}")
+
+        print("-" * 65)
+
+
+def view_all_students():
+    cur.execute("SELECT * FROM students")
+    rows = cur.fetchall()
+
+    display_students(rows)
+
+
+
+def search_by_class(class_name):
+    query = "SELECT * FROM students WHERE class_name = %s"
+
+    cur.execute(query, (class_name,))
+    rows = cur.fetchall()
+
+    display_students(rows)
+
+
+def update_fee(student_id, new_fee):
+    query = "UPDATE students SET monthly_fee = %s WHERE id = %s"
+
+    cur.execute(query, (new_fee, student_id))
+    con.commit()
+
+    if cur.rowcount == 0:
+        print("No such student")
+    else:
+        print("Fee updated successfully!")
+
+
+def delete_student(student_id):
+    query = "DELETE FROM students WHERE id = %s"
+
+    cur.execute(query, (student_id,))
+    con.commit()
+
+    if cur.rowcount == 0:
+        print("No such student")
+    else:
+        print("Student deleted successfully!")
+
+
+while True:
+    print("\n1. Add student")
+    print("2. View all students")
+    print("3. Search by class")
+    print("4. Update fee")
+    print("5. Delete student")
+    print("0. Exit")
+
+    choice = input("Enter your choice: ")
+
+    if choice == "1":
+        name = input("Enter student name: ")
+        class_name = input("Enter class name: ")
+        monthly_fee = float(input("Enter monthly fee: "))
+
+        add_student(name, class_name, monthly_fee)
+
+    elif choice == "2":
+        view_all_students()
+
+    elif choice == "3":
+        class_name = input("Enter class name to search: ")
+        search_by_class(class_name)
+
+    elif choice == "4":
+        student_id = int(input("Enter student ID: "))
+        new_fee = float(input("Enter new monthly fee: "))
+
+        update_fee(student_id, new_fee)
+
+    elif choice == "5":
+        student_id = int(input("Enter student ID to delete: "))
+
+        delete_student(student_id)
+
+    elif choice == "0":
+        print("Thank you!")
+        break
+
+    else:
+        print("Invalid choice!")
+
+
+cur.close()
+con.close()
