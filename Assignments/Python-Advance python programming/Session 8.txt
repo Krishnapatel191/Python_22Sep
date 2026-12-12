@@ -1,0 +1,239 @@
+TASKS:
+Q-1 : <p>Create a project folder 'hardware_billing' containing a package folder 'hardware_shop' (with an empty '__init__.py') and a module 'pricing.py' with gst_amount(amount, rate=18), boxes_needed(quantity, box_size) using math.ceil, and round_down_to_five(amount) using math.floor. Test them from 'test_pricing.py' in 'hardware_billing': gst_amount(1000) gives 180, boxes_needed(120, 50) gives 3, round_down_to_five(1237) gives 1235. Hint: A file named math.py in your folder would hide Python's own math module.</p>
+# hardware_shop/pricing.py
+import math
+
+
+def gst_amount(amount, rate=18):
+  return float(amount) * float(rate) / 100
+
+
+def boxes_needed(quantity, box_size):
+  if box_size <= 0:
+    raise ValueError("box_size must be greater than 0.")
+  if quantity <= 0:
+    return 0
+  return math.ceil(quantity / box_size)
+
+
+def round_down_to_five(amount):
+  return math.floor(float(amount) / 5) * 5
+
+
+
+
+
+Q-2 : <p>Add a module 'stock.py' inside 'hardware_shop' with a dictionary of 8 invented hardware items (quantity in boxes and price in ₹ per box), a function check_stock(item), and reduce_stock(item, qty) that raises your own OutOfStockError, defined in 'stock.py', for an unknown item or a quantity above what is available. Test from 'test_stock.py' using `import hardware_shop.stock as stock`, including one failing request.</p>
+Ans.
+
+# hardware_shop/stock.py
+
+
+class OutOfStockError(Exception):
+  pass
+
+
+INVENTORY = {
+    "hex_bolts": {"boxes": 40, "price": 450},
+    "steel_nails": {"boxes": 65, "price": 220},
+    "door_hinges": {"boxes": 30, "price": 600},
+    "pvc_elbows": {"boxes": 50, "price": 320},
+    "wall_plugs": {"boxes": 80, "price": 150},
+    "drill_bits": {"boxes": 25, "price": 950},
+    "wood_screws": {"boxes": 55, "price": 380},
+    "cable_ties": {"boxes": 70, "price": 190},
+}
+
+
+def check_stock(item):
+  key = item.strip().lower()
+  if key not in INVENTORY:
+    raise OutOfStockError(f"Unknown hardware item '{item}'.")
+  return INVENTORY[key]
+
+
+def reduce_stock(item, qty):
+  key = item.strip().lower()
+  if key not in INVENTORY:
+    raise OutOfStockError(f"Unknown hardware item '{item}'.")
+
+  boxes_to_remove = int(qty)
+  if boxes_to_remove <= 0:
+    raise ValueError("Quantity to reduce must be a positive integer.")
+
+  available = INVENTORY[key]["boxes"]
+  if boxes_to_remove > available:
+    raise OutOfStockError(
+        f"Insufficient stock for '{key}': requested {boxes_to_remove} boxes,"
+        f" only {available} available."
+    )
+
+  INVENTORY[key]["boxes"] = available - boxes_to_remove
+  return INVENTORY[key]["boxes"]
+
+
+
+
+
+Q-3 : <p>Add a module 'bill_numbers.py' inside 'hardware_shop' with a function new_bill_number() that returns text like HW-4821, built with random.randint(1000, 9999), and never repeats a number during one run. Test it in 'test_bills.py' by calling it 20 times and printing 'Duplicates: 0' only if all 20 numbers are different. Hint: Keep a list at module level; it stays alive as long as the program runs.</p>
+Ans.
+
+# hardware_shop/bill_numbers.py
+import random
+
+issued_bills = []
+
+
+def new_bill_number():
+  while True:
+    code = random.randint(1000, 9999)
+    bill_no = f"HW-{code}"
+    if bill_no not in issued_bills:
+      issued_bills.append(bill_no)
+      return bill_no
+
+
+
+
+
+Q-4 : <p>Finish the project with 'shop_app.py' in 'hardware_billing' that bills 3 customers using three import styles: `import hardware_shop.pricing as pricing`, `from hardware_shop.stock import reduce_stock, OutOfStockError` and `from hardware_shop import new_bill_number` (add that last import line to '__init__.py'). Each bill shows number, boxes, GST and a total rounded down to a multiple of 5; one customer must ask for more than the stock and see a clear message. Submit the folder 'hardware_billing'.</p>
+Ans.
+
+# hardware_shop/pricing.py
+import math
+
+
+def gst_amount(amount, rate=18):
+  return float(amount) * float(rate) / 100
+
+
+def boxes_needed(quantity, box_size):
+  if box_size <= 0:
+    raise ValueError("box_size must be greater than 0.")
+  if quantity <= 0:
+    return 0
+  return math.ceil(quantity / box_size)
+
+
+def round_down_to_five(amount):
+  return math.floor(float(amount) / 5) * 5
+
+  # hardware_shop/stock.py
+
+
+class OutOfStockError(Exception):
+  pass
+
+
+INVENTORY = {
+    "hex_bolts": {"boxes": 40, "price": 450},
+    "steel_nails": {"boxes": 65, "price": 220},
+    "door_hinges": {"boxes": 30, "price": 600},
+    "pvc_elbows": {"boxes": 50, "price": 320},
+    "wall_plugs": {"boxes": 80, "price": 150},
+    "drill_bits": {"boxes": 25, "price": 950},
+    "wood_screws": {"boxes": 55, "price": 380},
+    "cable_ties": {"boxes": 70, "price": 190},
+}
+
+
+def check_stock(item):
+  key = item.strip().lower()
+  if key not in INVENTORY:
+    raise OutOfStockError(f"Unknown hardware item '{item}'.")
+  return INVENTORY[key]
+
+
+def reduce_stock(item, qty):
+  key = item.strip().lower()
+  if key not in INVENTORY:
+    raise OutOfStockError(f"Unknown hardware item '{item}'.")
+
+  boxes_to_remove = int(qty)
+  if boxes_to_remove <= 0:
+    raise ValueError("Quantity to reduce must be a positive integer.")
+
+  available = INVENTORY[key]["boxes"]
+  if boxes_to_remove > available:
+    raise OutOfStockError(
+        f"Insufficient stock for '{key}': requested {boxes_to_remove} boxes,"
+        f" only {available} available."
+    )
+
+  INVENTORY[key]["boxes"] = available - boxes_to_remove
+  return INVENTORY[key]["boxes"]
+
+  # hardware_shop/bill_numbers.py
+import random
+
+issued_bills = []
+
+
+def new_bill_number():
+  while True:
+    code = random.randint(1000, 9999)
+    bill_no = f"HW-{code}"
+    if bill_no not in issued_bills:
+      issued_bills.append(bill_no)
+      return bill_no
+
+# shop_app.py
+from hardware_shop import new_bill_number
+import hardware_shop.pricing as pricing
+from hardware_shop.stock import OutOfStockError, check_stock, reduce_stock
+
+
+def process_customer_bill(customer_name, item, pieces_needed, pieces_per_box):
+  print(f"\n--- Customer: {customer_name} ---")
+  boxes = pricing.boxes_needed(pieces_needed, pieces_per_box)
+
+  try:
+    item_info = check_stock(item)
+    price_per_box = item_info["price"]
+    reduce_stock(item, boxes)
+
+    bill_no = new_bill_number()
+    subtotal = boxes * price_per_box
+    gst = pricing.gst_amount(subtotal)
+    raw_total = subtotal + gst
+    final_total = pricing.round_down_to_five(raw_total)
+
+    print(f"Bill Number: {bill_no}")
+    print(f"Item: {item} | Boxes: {boxes} @ ₹{price_per_box}/box")
+    print(f"Subtotal: ₹{subtotal:g} | GST (18%): ₹{gst:g}")
+    print(f"Total (rounded down to 5): ₹{final_total:g}")
+  except OutOfStockError as err:
+    print(f"Order Failed for {customer_name}: {err}")
+
+
+def main():
+  orders = [
+      (
+          "Aarav Sharma",
+          "hex_bolts",
+          120,
+          50,
+      ),  # 3 boxes @ ₹450 = 1350 + 243 GST = 1593 -> ₹1590
+      (
+          "Meera Joshi",
+          "drill_bits",
+          500,
+          10,
+      ),  # 50 boxes requested > 25 available -> OutOfStockError
+      (
+          "Rohan Desai",
+          "door_hinges",
+          45,
+          20,
+      ),  # 3 boxes @ ₹600 = 1800 + 324 GST = 2124 -> ₹2120
+  ]
+
+  idx = 0
+  while idx < len(orders):
+    customer_name, item, pieces_needed, pieces_per_box = orders[idx]
+    process_customer_bill(customer_name, item, pieces_needed, pieces_per_box)
+    idx += 1
+
+
+if __name__ == "__main__":
+  main()
