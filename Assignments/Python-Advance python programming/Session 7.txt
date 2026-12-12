@@ -1,0 +1,291 @@
+TASKS:
+Q-1 : <p>Create a program named 'fest_passes.py' with a base class FestPass (holder name) having price() returning ₹500 and perks() returning a short text. Add child classes StudentPass (₹300), AlumniPass (₹800) and VIPPass (₹2000) that override both methods with their own values and perks. Test by creating one object of each class and printing its price and perks.</p>
+Ans.
+
+class FestPass:
+    def __init__(self, holder_name):
+        self.holder_name = holder_name
+
+    def price(self):
+        return 500
+
+    def perks(self):
+        return "Basic festival entry"
+
+
+class StudentPass(FestPass):
+    def price(self):
+        return 300
+
+    def perks(self):
+        return "Discounted entry for students"
+
+
+class AlumniPass(FestPass):
+    def price(self):
+        return 800
+
+    def perks(self):
+        return "Festival entry with alumni benefits"
+
+
+class VIPPass(FestPass):
+    def price(self):
+        return 2000
+
+    def perks(self):
+        return "VIP seating and special access"
+
+
+pass1 = FestPass("Rahul")
+pass2 = StudentPass("Priya")
+pass3 = AlumniPass("Amit")
+pass4 = VIPPass("Krishna")
+
+passes = [pass1, pass2, pass3, pass4]
+
+for p in passes:
+    print("Holder:", p.holder_name)
+    print("Price: ₹", p.price())
+    print("Perks:", p.perks())
+    print("----------------------")
+
+
+
+
+Q-2 : <p>Add a function print_receipt(pass_obj) to 'fest_passes.py' that prints the holder name, price and perks by calling only pass_obj.price() and pass_obj.perks(). Build a list of 8 passes: 3 StudentPass, 2 AlumniPass, 1 VIPPass and 2 FestPass; print all receipts and the total, which must be ₹5500. Constraint: Do not check the class name with if/elif.</p>
+Ans.
+
+class FestPass:
+    def __init__(self, holder_name):
+        self.holder_name = holder_name
+
+    def price(self):
+        return 500
+
+    def perks(self):
+        return "Basic festival entry"
+
+
+class StudentPass(FestPass):
+    def price(self):
+        return 300
+
+    def perks(self):
+        return "Discounted entry for students"
+
+
+class AlumniPass(FestPass):
+    def price(self):
+        return 800
+
+    def perks(self):
+        return "Festival entry with alumni benefits"
+
+
+class VIPPass(FestPass):
+    def price(self):
+        return 2000
+
+    def perks(self):
+        return "VIP seating and special access"
+
+
+def print_receipt(pass_obj):
+    print("Holder:", pass_obj.holder_name)
+    print("Price: ₹", pass_obj.price())
+    print("Perks:", pass_obj.perks())
+    print("------------------------")
+
+
+
+passes = [
+    StudentPass("Rahul"),
+    StudentPass("Priya"),
+    StudentPass("Amit"),
+    AlumniPass("Neha"),
+    AlumniPass("Ravi"),
+    VIPPass("Krishna"),
+    FestPass("Karan"),
+    FestPass("Meera")
+]
+
+total = 0
+
+for p in passes:
+    print_receipt(p)
+    total += p.price()
+
+print("Total Festival Collection: ₹", total)
+
+
+
+
+
+Q-3 : <p>Add one method group_price(self, count=1, discount_percent=0) to FestPass in 'fest_passes.py' that returns price x count after the discount. Test group_price(), group_price(4) and group_price(4, 10) on a StudentPass (₹300, ₹1200, ₹1080) and group_price(2, 25) on an AlumniPass (₹1200). Hint: A second method with the same name silently replaces the first, so use default values instead.</p>
+Ans.
+
+class FestPass:
+    def __init__(self, holder_name):
+        self.holder_name = holder_name
+
+    def price(self):
+        return 500
+
+    def perks(self):
+        return "Basic festival entry"
+
+    def group_price(self, count=1, discount_percent=0):
+        total = self.price() * count
+        discount = total * discount_percent / 100
+        return total - discount
+
+
+class StudentPass(FestPass):
+    def price(self):
+        return 300
+
+    def perks(self):
+        return "Discounted entry for students"
+
+
+class AlumniPass(FestPass):
+    def price(self):
+        return 800
+
+    def perks(self):
+        return "Festival entry with alumni benefits"
+
+
+class VIPPass(FestPass):
+    def price(self):
+        return 2000
+
+    def perks(self):
+        return "VIP seating and special access"
+
+
+
+student = StudentPass("Rahul")
+alumni = AlumniPass("Amit")
+
+print("Student Pass:")
+print(student.group_price())
+print(student.group_price(4))
+print(student.group_price(4, 10))
+
+print("\nAlumni Pass:")
+print(alumni.group_price(2, 25))
+
+
+
+
+
+Q-4 : <p>Finish 'fest_passes.py' with a registration menu that asks for holder name, pass type (G, S, A or V), count and discount percent, creates the right object, stores it in a list and prints a per-type total and grand total at the end. Register S x4 with 10%, A x2 with 0% and V x1; the grand total must be ₹4680. Then submit the file. Hint: A dictionary mapping 'S' to StudentPass and so on avoids a long if/elif chain.</p>
+Ans.
+
+class FestPass:
+    def __init__(self, holder_name):
+        self.holder_name = holder_name
+
+    def price(self):
+        return 500
+
+    def perks(self):
+        return "Basic festival entry"
+
+    def group_price(self, count=1, discount_percent=0):
+        total = self.price() * count
+        discount = total * discount_percent / 100
+        return total - discount
+
+
+class StudentPass(FestPass):
+    def price(self):
+        return 300
+
+    def perks(self):
+        return "Discounted entry for students"
+
+
+class AlumniPass(FestPass):
+    def price(self):
+        return 800
+
+    def perks(self):
+        return "Festival entry with alumni benefits"
+
+
+class VIPPass(FestPass):
+    def price(self):
+        return 2000
+
+    def perks(self):
+        return "VIP seating and special access"
+
+
+def print_receipt(pass_obj):
+    print("Holder:", pass_obj.holder_name)
+    print("Price: ₹", pass_obj.price())
+    print("Perks:", pass_obj.perks())
+
+
+
+pass_types = {
+    "G": FestPass,
+    "S": StudentPass,
+    "A": AlumniPass,
+    "V": VIPPass
+}
+
+registrations = []
+
+while True:
+    holder_name = input("\nEnter holder name (or exit): ")
+
+    if holder_name.lower() == "exit":
+        break
+
+    pass_type = input("Enter pass type (G/S/A/V): ").upper()
+    count = int(input("Enter count: "))
+    discount = float(input("Enter discount percent: "))
+
+    if pass_type in pass_types:
+        pass_class = pass_types[pass_type]
+        obj = pass_class(holder_name)
+
+        registrations.append((obj, count, discount))
+
+        print("Registration successful!")
+        print_receipt(obj)
+        print("Group Price: ₹", obj.group_price(count, discount))
+
+    else:
+        print("Invalid pass type!")
+
+
+
+type_totals = {
+    "G": 0,
+    "S": 0,
+    "A": 0,
+    "V": 0
+}
+
+for obj, count, discount in registrations:
+    for key, value in pass_types.items():
+        if isinstance(obj, value):
+            type_totals[key] += obj.group_price(count, discount)
+            break
+
+print("\n========== FINAL REPORT ==========")
+
+print("General Pass Total: ₹", type_totals["G"])
+print("Student Pass Total: ₹", type_totals["S"])
+print("Alumni Pass Total: ₹", type_totals["A"])
+print("VIP Pass Total: ₹", type_totals["V"])
+
+grand_total = sum(type_totals.values())
+
+print("---------------------------------")
+print("Grand Total: ₹", grand_total)
