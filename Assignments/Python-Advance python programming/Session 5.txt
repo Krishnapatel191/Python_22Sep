@@ -1,0 +1,289 @@
+TASKS:
+Q-1 : <p>Create a program named 'gym_manager.py' with a class Member whose __init__ takes name, plan and months and stores them as attributes, and also stores the fee per month from a dictionary: Basic ₹800, Standard ₹1200, Premium ₹1800. Create 5 Member objects for invented members and print each one's name, plan and monthly fee. Constraint: Use only a class with __init__ and plain methods; no inheritance.</p>
+Ans.
+
+class Member:
+
+    def __init__(self, name, plan, months):
+        self.name = name
+        self.plan = plan
+        self.months = months
+
+        fees = {
+            "Basic": 800,
+            "Standard": 1200,
+            "Premium": 1800
+        }
+
+        self.monthly_fee = fees[plan]
+
+
+
+m1 = Member("Kiran Patel", "Basic", 3)
+m2 = Member("Meera Shah", "Standard", 6)
+m3 = Member("Rahul Desai", "Premium", 12)
+m4 = Member("Priya Joshi", "Basic", 2)
+m5 = Member("Amit Mehta", "Standard", 4)
+
+
+members = [m1, m2, m3, m4, m5]
+
+for member in members:
+    print("Name:", member.name)
+    print("Plan:", member.plan)
+    print("Monthly Fee: ₹", member.monthly_fee)
+    print("----------------------")
+
+
+
+
+
+Q-2 : <p>Add two methods to the Member class in 'gym_manager.py': total_fee(), which returns fee per month x months, and renew(extra_months), which adds to the member's months. Test with a Standard member for 3 months (total ₹3600), then renew(2) and print the new total (₹6000). Hint: Methods take self as the first parameter, and renew() must change self.months.</p>
+Ans.
+
+class Member:
+
+    def __init__(self, name, plan, months):
+        self.name = name
+        self.plan = plan
+        self.months = months
+
+        fees = {
+            "Basic": 800,
+            "Standard": 1200,
+            "Premium": 1800
+        }
+
+        self.monthly_fee = fees[plan]
+
+    def total_fee(self):
+        return self.monthly_fee * self.months
+
+    def renew(self, extra_months):
+        self.months += extra_months
+
+m1 = Member("Kiran Patel", "Standard", 3)
+
+print("Name:", m1.name)
+print("Plan:", m1.plan)
+print("Months:", m1.months)
+print("Total Fee: ₹", m1.total_fee())
+
+m1.renew(2)
+
+print("\nAfter Renewal:")
+print("Months:", m1.months)
+print("New Total Fee: ₹", m1.total_fee())
+
+
+
+
+
+Q-3 : <p>Add a menu loop to 'gym_manager.py' with 1 Add member, 2 Show all and 3 Exit. Option 1 asks for name, plan and months (1 to 12), rejects a wrong plan or months with a message, creates a Member object and appends it to a list named members. Option 2 prints every member and the total revenue. Test by adding 4 members.</p>
+Ans.
+
+class Member:
+
+    def __init__(self, name, plan, months):
+        self.name = name
+        self.plan = plan
+        self.months = months
+
+        fees = {
+            "Basic": 800,
+            "Standard": 1200,
+            "Premium": 1800
+        }
+
+        self.monthly_fee = fees[plan]
+
+    def total_fee(self):
+        return self.monthly_fee * self.months
+
+    def renew(self, extra_months):
+        self.months += extra_months
+
+members = []
+
+while True:
+
+    print("\n--- Gym Manager ---")
+    print("1. Add Member")
+    print("2. Show All")
+    print("3. Exit")
+
+    choice = input("Enter your choice: ")
+
+    if choice == "1":
+
+        name = input("Enter member name: ")
+        plan = input("Enter plan (Basic/Standard/Premium): ")
+
+        if plan not in ["Basic", "Standard", "Premium"]:
+            print("Invalid plan!")
+            continue
+
+        try:
+            months = int(input("Enter months (1 to 12): "))
+
+            if months < 1 or months > 12:
+                print("Invalid months! Enter between 1 and 12.")
+                continue
+
+        except ValueError:
+            print("Please enter a valid number of months.")
+            continue
+
+        member = Member(name, plan, months)
+        members.append(member)
+
+        print("Member added successfully!")
+
+    elif choice == "2":
+
+        total_revenue = 0
+
+        print("\n--- All Members ---")
+
+        for member in members:
+            print("Name:", member.name)
+            print("Plan:", member.plan)
+            print("Months:", member.months)
+            print("Monthly Fee: ₹", member.monthly_fee)
+            print("Total Fee: ₹", member.total_fee())
+            print("----------------------")
+
+            total_revenue += member.total_fee()
+
+        print("Total Revenue: ₹", total_revenue)
+
+    elif choice == "3":
+        print("Thank you!")
+        break
+
+    else:
+        print("Invalid choice!")
+
+
+
+
+
+Q-4 : <p>Finish 'gym_manager.py' by adding menu option 4 Renew membership, which asks for a member's name, finds that Member object in the members list, calls renew() and prints the new total fee. An unknown name must print 'Member not found'. Test by adding 3 members and renewing one by 2 months, then submit the file 'gym_manager.py'.</p>
+Ans.
+
+
+class Member:
+
+    def __init__(self, name, plan, months):
+        self.name = name
+        self.plan = plan
+        self.months = months
+
+        fees = {
+            "Basic": 800,
+            "Standard": 1200,
+            "Premium": 1800
+        }
+
+        self.monthly_fee = fees[plan]
+
+    def total_fee(self):
+        return self.monthly_fee * self.months
+
+    def renew(self, extra_months):
+        self.months += extra_months
+
+
+members = []
+
+while True:
+
+    print("\n--- Gym Manager ---")
+    print("1. Add Member")
+    print("2. Show All")
+    print("3. Exit")
+    print("4. Renew Membership")
+
+    choice = input("Enter your choice: ")
+
+    if choice == "1":
+
+        name = input("Enter member name: ")
+        plan = input("Enter plan (Basic/Standard/Premium): ")
+
+        if plan not in ["Basic", "Standard", "Premium"]:
+            print("Invalid plan!")
+            continue
+
+        try:
+            months = int(input("Enter months (1 to 12): "))
+
+            if months < 1 or months > 12:
+                print("Invalid months! Enter between 1 and 12.")
+                continue
+
+        except ValueError:
+            print("Please enter valid months.")
+            continue
+
+        member = Member(name, plan, months)
+        members.append(member)
+
+        print("Member added successfully!")
+
+    elif choice == "2":
+
+        total_revenue = 0
+
+        print("\n--- All Members ---")
+
+        for member in members:
+            print("Name:", member.name)
+            print("Plan:", member.plan)
+            print("Months:", member.months)
+            print("Monthly Fee: ₹", member.monthly_fee)
+            print("Total Fee: ₹", member.total_fee())
+            print("----------------------")
+
+            total_revenue += member.total_fee()
+
+        print("Total Revenue: ₹", total_revenue)
+
+    elif choice == "4":
+
+        name = input("Enter member name to renew: ")
+
+        found = False
+
+        for member in members:
+            if member.name == name:
+
+                try:
+                    extra_months = int(input("Enter extra months: "))
+
+                    if extra_months <= 0:
+                        print("Enter valid extra months!")
+                        break
+
+                    member.renew(extra_months)
+
+                    print("Membership renewed successfully!")
+                    print("New Total Fee: ₹", member.total_fee())
+
+                    found = True
+                    break
+
+                except ValueError:
+                    print("Please enter valid months.")
+                    found = True
+                    break
+
+        if not found:
+            print("Member not found")
+
+    elif choice == "3":
+        print("Thank you!")
+        break
+
+    else:
+        print("Invalid choice!")
