@@ -1,0 +1,219 @@
+TASKS:
+Q-1 : <p>Write a program named 'format_checker.py' with a function is_valid_pin(text) that uses re.match() to accept only 6-digit Indian PIN codes whose first digit is not 0. Test it with 380015 and 110001 (valid) and 056001, 38001, 3800155 and 38O015 with the letter O (invalid). Hint: re.match() only checks the start of the text, so end the pattern with $ or 3800155 will wrongly pass.</p>
+Ans.
+
+import re
+
+
+def is_valid_pin(text):
+    pattern = r"^[1-9][0-9]{5}$"
+
+    if re.match(pattern, text):
+        return True
+    else:
+        return False
+
+
+print("380015:", is_valid_pin("380015"))
+print("110001:", is_valid_pin("110001"))
+
+print("056001:", is_valid_pin("056001"))
+print("38001:", is_valid_pin("38001"))
+print("3800155:", is_valid_pin("3800155"))
+print("38O015:", is_valid_pin("38O015"))
+
+
+
+
+
+Q-2 : <p>Add a function find_mobile(text) to 'format_checker.py' that uses re.search() to return the first Indian mobile number found inside a sentence, or None. A mobile number is 10 digits starting with 6 to 9, optionally preceded by +91. Test with 'Call 9000012345 after 6 pm', 'Reach me on +919000012345', 'Flat 5000012345' and 'Ring 900001234'. Constraint: Use only obviously fake numbers.</p>
+Ans.
+
+import re
+
+
+def is_valid_pin(text):
+    pattern = r"^[1-9][0-9]{5}$"
+
+    if re.match(pattern, text):
+        return True
+    else:
+        return False
+
+
+def find_mobile(text):
+    pattern = r"(?<!\d)(?:\+91)?[6-9][0-9]{9}(?!\d)"
+
+    result = re.search(pattern, text)
+
+    if result:
+        return result.group()
+    else:
+        return None
+
+
+print("PIN Code Testing:")
+
+print("380015:", is_valid_pin("380015"))
+print("110001:", is_valid_pin("110001"))
+print("056001:", is_valid_pin("056001"))
+print("38001:", is_valid_pin("38001"))
+print("3800155:", is_valid_pin("3800155"))
+print("38O015:", is_valid_pin("38O015"))
+
+
+print("\nMobile Number Testing:")
+
+print(find_mobile("Call 9000012345 after 6 pm"))
+
+print(find_mobile("Reach me on +919000012345"))
+
+print(find_mobile("Flat 5000012345"))
+
+print(find_mobile("Ring 900001234"))
+
+
+
+
+
+Q-3 : <p>Add a function to 'format_checker.py' that reads 'addresses.txt' (create it with 8 invented address lines, each containing a 6-digit PIN, and 3 of them also an invented mobile number), uses re.findall() to collect all PIN codes and prints each distinct PIN with how many times it appears using a dictionary. Hint: If your pattern has a group, findall() returns the group contents; use (?:...) for non-capturing groups and \b around the PIN so mobile numbers are not matched.</p>
+Ans.
+
+import re
+
+def is_valid_pin(text):
+    pattern = r"^[1-9][0-9]{5}$"
+
+    if re.match(pattern, text):
+        return True
+    else:
+        return False
+
+
+def find_mobile(text):
+    pattern = r"(?<!\d)(?:\+91)?[6-9][0-9]{9}(?!\d)"
+
+    result = re.search(pattern, text)
+
+    if result:
+        return result.group()
+    else:
+        return None
+
+
+def count_pins():
+    with open("addresses.txt", "r") as file:
+        data = file.read()
+
+    pattern = r"\b[1-9][0-9]{5}\b"
+
+    pins = re.findall(pattern, data)
+
+    pin_count = {}
+
+    for pin in pins:
+        if pin in pin_count:
+            pin_count[pin] += 1
+        else:
+            pin_count[pin] = 1
+
+    print("\nPIN Code Count:")
+
+    for pin, count in pin_count.items():
+        print(pin, ":", count)
+
+
+
+print("PIN Testing:")
+
+print("380015:", is_valid_pin("380015"))
+print("110001:", is_valid_pin("110001"))
+print("056001:", is_valid_pin("056001"))
+print("38001:", is_valid_pin("38001"))
+print("3800155:", is_valid_pin("3800155"))
+print("38O015:", is_valid_pin("38O015"))
+
+print("\nMobile Testing:")
+
+print(find_mobile("Call 9000012345 after 6 pm"))
+print(find_mobile("Reach me on +919000012345"))
+print(find_mobile("Flat 5000012345"))
+print(find_mobile("Ring 900001234"))
+
+count_pins()
+
+
+
+
+
+Q-4 : <p>Finish the program as 'contact_cleaner.py' that imports your functions from 'format_checker.py' and reads 'contacts.txt' (12 lines in the format Name,Mobile,PIN, with at least 4 deliberately wrong lines covering a bad mobile, a bad PIN and both), and writes 'valid_contacts.txt' and 'rejected_contacts.txt' with a reason on each rejected line. Submit the folder 'contact_cleaner' with all files. Hint: Treat a mobile as valid when find_mobile(field) returns the whole field unchanged.</p>
+Ans.
+
+format_checker.py
+
+
+import re
+
+
+def is_valid_pin(text):
+    pattern = r"^[1-9][0-9]{5}$"
+
+    if re.match(pattern, text):
+        return True
+    else:
+        return False
+
+
+def find_mobile(text):
+    pattern = r"(?<!\d)(?:\+91)?[6-9][0-9]{9}(?!\d)"
+
+    result = re.search(pattern, text)
+
+    if result:
+        return result.group()
+    else:
+        return None
+
+contact_cleaner.py
+
+
+from format_checker import is_valid_pin, find_mobile
+
+
+valid_count = 0
+rejected_count = 0
+
+with open("contacts.txt", "r") as file:
+    contacts = file.readlines()
+
+
+with open("valid_contacts.txt", "w") as valid_file, open("rejected_contacts.txt", "w") as rejected_file:
+
+    for line in contacts:
+
+        line = line.strip()
+
+        name, mobile, pin = line.split(",")
+
+        errors = []
+
+        if find_mobile(mobile) != mobile:
+            errors.append("Invalid mobile number")
+
+        if not is_valid_pin(pin):
+            errors.append("Invalid PIN code")
+
+        if len(errors) == 0:
+            valid_file.write(line + "\n")
+            valid_count += 1
+
+        else:
+            reason = ", ".join(errors)
+            rejected_file.write(line + " - " + reason + "\n")
+            rejected_count += 1
+
+
+print("Contact Cleaning Completed!")
+print("Total Contacts:", len(contacts))
+print("Valid Contacts:", valid_count)
+print("Rejected Contacts:", rejected_count)
