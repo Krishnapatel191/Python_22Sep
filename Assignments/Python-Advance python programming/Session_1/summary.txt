@@ -1,0 +1,12 @@
+aug: ₹3900
+july: ₹3600
+AUG: ₹1800
+MARCH: ₹2000
+JAN: ₹1900
+APRIL: ₹2000
+FEB: ₹1800
+MAY: ₹1900
+april: ₹2000
+march: ₹1800
+feb: ₹1900
+nov: ₹2000
